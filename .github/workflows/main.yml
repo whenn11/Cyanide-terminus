@@ -1,0 +1,33 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build Unsigned IPA
+        run: |
+          mkdir -p build/Payload
+          xcodebuild -project Cyanide.xcodeproj \
+            -scheme Cyanide \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES
+          cp -r build/DerivedData/Build/Products/Release-iphoneos/*.app build/Payload/
+          cd build && zip -r Cyanide-24A5380h.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cyanide-24A5380h
+          path: build/Cyanide-24A5380h.ipa
